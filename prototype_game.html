@@ -1,42 +1,222 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>未完成ゲームのリンク一覧</title>
-<style>
-* { box-sizing: border-box; }
-body { margin: 0; padding: 18px 14px; background: #151923; color: #eee; font-family: sans-serif; }
-main { max-width: 900px; margin: auto; }
-h1 { text-align: center; font-size: 25px; margin: 5px 0; }
-.subtitle { text-align: center; color: #999; font-size: 13px; margin: 5px 0 20px; }
-.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-.game { background: #252d3b; border: 1px solid #394557; border-radius: 9px; padding: 14px 16px; }
-.game h2 { font-size: 17px; margin: 0 0 7px; }
-.game p { color: #aab5c5; font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
-.status { display: inline-block; margin-bottom: 10px; padding: 3px 8px; background: #66501e; color: #ffe1a1; border-radius: 4px; font-size: 12px; }
-.game a, .back { display: block; text-align: center; padding: 9px; background: #367acb; color: white; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: bold; }
-.game a:hover, .back:hover { background: #5599e9; }
-.back { max-width: 300px; margin: 18px auto 0; background: #394557; }
-.empty { text-align: center; color: #aab5c5; padding: 24px; border: 1px dashed #394557; border-radius: 9px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>未完成ゲームのリンク一覧</title>
+
+  <style>
+    /* ========================================
+       1. 基本設定
+       ======================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 14px;
+      background: #111827;
+      color: #f3f6ff;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    /* ========================================
+       2. ページ見出し
+       ======================================== */
+    h1 {
+      margin: 8px 0;
+      text-align: center;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+
+    .subtitle {
+      margin: 8px 0 30px;
+      text-align: center;
+      color: #a7b5cb;
+      font-size: 14px;
+    }
+
+    /* ========================================
+       3. ゲーム一覧・カード
+       ======================================== */
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+      gap: 18px;
+    }
+
+    .game {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #202c40;
+      border: 1px solid #3b4e69;
+      border-radius: 16px;
+      box-shadow: 0 8px 22px #0003;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .game:hover {
+      transform: translateY(-3px);
+      border-color: #6b9af0;
+    }
+
+    /* カード上部のアイコン背景 */
+    .art {
+      height: 120px;
+      display: grid;
+      place-items: center;
+      font-size: 56px;
+      background: linear-gradient(135deg, #263e65, #355c9a);
+    }
+
+    /* ゲームごとの背景色。追加時はここにクラスを増やせます。 */
+    .art-farm {
+      background: linear-gradient(135deg, #29564b, #588a50);
+    }
+
+    .art-defense {
+      background: linear-gradient(135deg, #49366d, #8658a4);
+    }
+
+    .details {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 20px;
+    }
+
+    .game h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      overflow-wrap: anywhere;
+    }
+
+    .game p {
+      flex: 1;
+      margin: 0 0 18px;
+      color: #bdc9da;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .status {
+      align-self: flex-start;
+      margin-bottom: 16px;
+      padding: 5px 10px;
+      background: #66501e;
+      color: #ffe1a1;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    /* ========================================
+       4. リンクボタン
+       ======================================== */
+    .game a,
+    .back {
+      display: block;
+      padding: 12px;
+      background: #3479d8;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .game a:hover,
+    .back:hover {
+      background: #5295f2;
+    }
+
+    .game a:focus-visible,
+    .back:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .back {
+      max-width: 320px;
+      margin: 28px auto 0;
+      background: #394d6b;
+    }
+
+    .note {
+      margin: 18px 0;
+      color: #91a2ba;
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
 </head>
+
 <body>
-<main>
-<h1>未完成ゲームのリンク一覧</h1>
-<p class="subtitle">開発中・試作中のHTMLゲーム</p>
-<div class="games">
-<!-- 新しいゲームを追加するときは、このコメントの下にコピーして使う
-<div class="game">
-  <h2>ゲームタイトル</h2>
-  <p>ゲームの説明。</p>
-  <span class="status">開発中</span>
-  <a href="ゲームのURL">PLAY</a>
-</div>
--->
-<p class="empty">現在、公開中の未完成ゲームはありません。</p>
-</div>
-<a class="back" href="index.html">← 完成ゲームの一覧に戻る</a>
-</main>
+  <main>
+    <!-- ========================================
+         ページタイトル
+         ======================================== -->
+    <h1>🎮 未完成ゲームのリンク一覧</h1>
+    <p class="subtitle">開発中・試作中のHTMLゲームを遊んでみよう</p>
+
+    <!-- ========================================
+         ゲーム一覧
+         新しいゲームは article.game をコピーして追加。
+         編集する項目：アイコン、タイトル、説明、状態、URL
+         ======================================== -->
+    <div class="games">
+
+      <!-- ゲーム 1：MAGIC RAIDERS 3D -->
+      <article class="game">
+        <div class="art" aria-hidden="true">✨</div>
+        <div class="details">
+          <h2>MAGIC RAIDERS 3D</h2>
+          <p>3Dの世界を舞台にしたゲームプロジェクト。</p>
+          <span class="status">開発中</span>
+          <a href="https://akaikokuyou.github.io/MAGIC_RAIDERS_3D/">▶ PLAY</a>
+        </div>
+      </article>
+
+      <!-- ゲーム 2：nankai_nouka -->
+      <article class="game">
+        <div class="art art-farm" aria-hidden="true">🌾</div>
+        <div class="details">
+          <h2>nankai_nouka</h2>
+          <p>農家をテーマにしたゲームプロジェクト。</p>
+          <span class="status">開発中</span>
+          <a href="https://akaikokuyou.github.io/nankai_nouka/">▶ PLAY</a>
+        </div>
+      </article>
+
+      <!-- ゲーム 3：CREST MERGE DEFENSE -->
+      <article class="game">
+        <div class="art art-defense" aria-hidden="true">🛡️</div>
+        <div class="details">
+          <h2>CREST MERGE DEFENSE</h2>
+          <p>マージと防衛をテーマにしたゲームプロジェクト。</p>
+          <span class="status">開発中</span>
+          <a href="https://akaikokuyou.github.io/CREST_MERGE_DEFENSE/">▶ PLAY</a>
+        </div>
+      </article>
+
+    </div><!-- /.games -->
+
+    <!-- ========================================
+         ページ下部
+         ======================================== -->
+    <p class="note">
+      ※ リンク先は各リポジトリの GitHub Pages 標準URLです。<br>
+      公開設定やファイル構成によっては開けない場合があります。
+    </p>
+
+    <a class="back" href="index.html">← 完成ゲームの一覧に戻る</a>
+  </main>
 </body>
 </html>
